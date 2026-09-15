@@ -9,10 +9,10 @@ pragma solidity >=0.8.2 <0.9.0;
  * @dev Calculate age in month
  */
 contract IdentityCard {
-    string name;
-    uint256 age;
+    string private name;
+    uint256 private age;
 
-    address owner;
+    address public owner;
 
     constructor() {
         owner = msg.sender;

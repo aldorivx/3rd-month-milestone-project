@@ -9,12 +9,12 @@ pragma solidity >=0.8.2 <0.9.0;
 contract SimpleStorage {
 
     /// @notice Just a number you store
-    uint256 favoriteNumber;
+    uint256 private favoriteNumber;
     /**
      * @notice Contract owner address 
      * @dev Deployer address is become owner via constructor msg.sender 
     */
-    address owner;
+    address public owner;
 
     /// @dev The first function that will be execute when contract deploy 
     constructor() {
