@@ -2,7 +2,7 @@
 
 pragma solidity ^0.8.20;
 
-import "./libraries/MathUtils.sol";
+import "./MathUtils.sol";
 
 contract RewardDistributor {
     using MathUtils for uint256;
