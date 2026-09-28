@@ -5,6 +5,8 @@ contract CustomERC20 {
     error InsufficientBalance(uint256 available, uint256 required);
     error InsufficientAllowance(uint256 currentAllowance, uint256 required);
     error ZeroAddressDetected();
+    error MaxSupplyExceeded(uint256 exceededSuppy, uint256 maxSupply);
+    error Unauthorized();
 
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
@@ -13,14 +15,18 @@ contract CustomERC20 {
     string public symbol;
     uint8 public constant decimals = 18;
     uint256 private s_totalSuppy;
+    uint256 public immutable s_maxSupply;
+    address public s_owner;
 
     mapping (address => uint256) private s_balances;
     mapping (address => mapping (address => uint256)) private s_allowances;
 
-    constructor(string memory _name, string memory _symbol, uint256 _initialSupply) {
+    constructor(string memory _name, string memory _symbol, uint256 _initialSupply, uint256 _maxSupply) {
         name = _name;
         symbol = _symbol;
         _mint(msg.sender, _initialSupply * (10 ** decimals));
+        s_maxSupply = _maxSupply * (10 ** decimals);
+        s_owner = msg.sender;
     }
 
     function totalSupply() external view returns(uint256) {
@@ -69,10 +75,21 @@ contract CustomERC20 {
         emit Transfer(from, to, amount);
     }
 
-    function _mint(address account, uint256 amount) internal {
-        if(account == address(0)) revert ZeroAddressDetected();
+    function mintTokens(address to, uint256 amount) external onlyOwner returns(bool) {
+        if((s_totalSuppy + amount) > s_maxSupply) revert MaxSupplyExceeded((s_totalSuppy + amount), s_maxSupply);
+        _mint(to, amount);
+        return true;
+    }
+
+    function _mint(address _to, uint256 amount) internal {
+        if(_to == address(0)) revert ZeroAddressDetected();
         s_totalSuppy += amount;
-        s_balances[account] += amount;
-        emit Transfer(address(0), account, amount);
+        s_balances[_to] += amount;
+        emit Transfer(address(0), _to, amount);
+    }
+
+    modifier onlyOwner {
+        if(msg.sender != s_owner) revert Unauthorized();
+        _;
     }
 }
