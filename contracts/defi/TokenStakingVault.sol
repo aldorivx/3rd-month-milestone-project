@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
+import "../libraries/MathUtils.sol";
+
 interface IERC20 {
     function transfer(address to, uint256 amount) external returns(bool);
     function transferFrom(address from, address to, uint256 amount) external returns(bool);
@@ -17,8 +19,11 @@ contract TokenStakingVault {
 
     IERC20 public immutable stakingToken;
 
-    mapping(address => uint256) private s_stackedBalances;
+    mapping(address => uint256) private s_stakedBalances;
     uint256 public totalStacked;
+
+    using MathUtils for uint256;
+    uint256 public constant REWARD_BPS = 500; 
 
     constructor(address _stakingTokenAddress) {
         stakingToken = IERC20(_stakingTokenAddress);
@@ -28,7 +33,7 @@ contract TokenStakingVault {
         if(_amount == 0) revert ZeroDepositAmount();
 
         // Update internal state
-        s_stackedBalances[msg.sender] += _amount;
+        s_stakedBalances[msg.sender] += _amount;
         totalStacked += _amount;
         emit Staked(msg.sender, _amount);
 
@@ -38,22 +43,23 @@ contract TokenStakingVault {
     }
 
     function withdraw(uint256 _amount) external {
-        uint256 userBalance = s_stackedBalances[msg.sender];
+        uint256 userBalance = s_stakedBalances[msg.sender];
         if(userBalance < _amount) {
             revert InsufficientStakedBalance(userBalance, _amount);
         }
 
         // Update state
-        s_stackedBalances[msg.sender] -= _amount;
+        uint256 reward = _amount.applyBasisPoints(REWARD_BPS);
+        s_stakedBalances[msg.sender] -= _amount;
         totalStacked -= _amount;
-        emit Withdrawn(msg.sender, _amount);
+        emit Withdrawn(msg.sender, _amount + reward);
 
         // Transfer token to user
-        bool success = stakingToken.transfer(msg.sender, _amount);
+        bool success = stakingToken.transfer(msg.sender, _amount + reward);
         if(!success) revert TokenTransferFailed();
     } 
 
     function getStakedBalance(address _user) external view returns(uint256) {
-        return s_stackedBalances[_user];
+        return s_stakedBalances[_user];
     }
 }
