@@ -1,10 +1,13 @@
-import Image from "next/image";
 import { OnChainTokenStats } from "@/components/OnChainTokenStats";
+import { NFTCollectionStats } from "@/components/NFTCollectionStats";
+import { MintNFTAction } from "@/components/MintNFTAction";
 
 export default function Home() {
   return (
-    <div>
+    <div className="grid gap-4">
       <OnChainTokenStats />
+      <NFTCollectionStats />
+      <MintNFTAction />
     </div>
   );
 }

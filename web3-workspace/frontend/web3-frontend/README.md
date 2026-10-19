@@ -1,36 +1,21 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Full-Stack Web3 Credential & Token dApp
 
-## Getting Started
+An end-to-end decentralized application featuring production-grade ERC-20 and ERC-721 smart contracts deployed on Ethereum Sepolia, tested with Foundry, and integrated into a responsive Next.js 14 frontend using Viem.
 
-First, run the development server:
+## Architecture & Tech Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Smart Contracts**: Solidity 0.8.20, OpenZeppelin Contracts v5.x
+- **Testing & Deployment Toolchain**: Foundry (Forge, Cast, Anvil) with Fuzz Testing
+- **Frontend Client**: Next.js 14 (App Router), TypeScript, Tailwind CSS, Viem
+- **Network**: Ethereum Sepolia Testnet (Chain ID: 11155111)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Verified Deployments
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **ProtocolToken (ERC-20)**: [`0xAlamatToken...`](https://sepolia.etherscan.io/address/0xAlamatToken...)
+- **Web3DeveloperNFT (ERC-721)**: [`0xAlamatNFT...`](https://sepolia.etherscan.io/address/0xAlamatNFT...)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Key Technical Highlights
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Fuzz Testing**: 256 automated property-based test runs verifying invariant balances.
+- **Simulate-Before-Write Pattern**: Client-side execution simulation via Viem preventing failed transactions and wasted gas.
+- **Unidirectional State Flow**: Strict separation between data containers and presentational UI components.
